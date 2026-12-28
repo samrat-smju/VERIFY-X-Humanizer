@@ -1,4 +1,4 @@
-"""Optional Windows native window wrapper. Install requirements-desktop.txt first."""
+"""Optional Windows native window wrapper."""
 import threading
 import time
 import uvicorn
