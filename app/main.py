@@ -2,6 +2,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
+import httpx
 from app.config import settings
 from app.schemas import AnalyzeRequest, DOIRequest, RewriteRequest
 from app.services.documents import ALLOWED, extract_text
@@ -10,7 +11,7 @@ from app.services.ai_assessment import assess_writing
 from app.services.citations import verify_doi
 from app.services.writing_provider import improve_text
 
-app = FastAPI(title=settings.app_name, version="0.2.0")
+app = FastAPI(title=settings.app_name, version="0.3.0")
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 @app.get("/", response_class=HTMLResponse)
@@ -19,7 +20,9 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "version": app.version}
+    return {"status": "ok", "version": app.version,
+            "writing_provider_configured": bool(settings.writing_api_key and settings.writing_model),
+            "ai_detector_status": "not_configured"}
 
 @app.post("/api/extract")
 async def extract(file: UploadFile = File(...)):
@@ -46,8 +49,8 @@ def analyze(payload: AnalyzeRequest):
 async def citation_verify(payload: DOIRequest):
     try:
         return await verify_doi(payload.doi)
-    except Exception as exc:
-        raise HTTPException(502, f"Crossref lookup failed: {exc}") from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(502, "Crossref could not be reached. Please retry.") from exc
 
 @app.post("/api/rewrite")
 async def rewrite(payload: RewriteRequest):
@@ -55,5 +58,5 @@ async def rewrite(payload: RewriteRequest):
         return await improve_text(payload.text, payload.instruction, payload.citations)
     except RuntimeError as exc:
         raise HTTPException(503, str(exc)) from exc
-    except NotImplementedError as exc:
-        raise HTTPException(501, str(exc)) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(502, "Writing provider request failed. Check provider settings and retry.") from exc
