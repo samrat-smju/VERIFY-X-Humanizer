@@ -1,0 +1,32 @@
+name: Windows desktop build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "desktop.py"
+      - "requirements*.txt"
+      - "build_windows.bat"
+      - ".github/workflows/windows-build.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install desktop dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-desktop.txt
+      - name: Build Windows app
+        run: python -m PyInstaller --noconfirm --clean --onedir --windowed --name VERIFYX --add-data "app/static;app/static" --collect-all webview --collect-all uvicorn --hidden-import app.main desktop.py
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: VERIFY-X-Humanizer-Windows
+          path: dist/VERIFYX/
+          if-no-files-found: error
