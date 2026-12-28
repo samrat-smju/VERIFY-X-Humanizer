@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     writing_provider: str | None = None
     writing_api_key: str | None = None
     writing_model: str | None = None
+    writing_api_base_url: str = "https://api.openai.com/v1"
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()
