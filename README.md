@@ -1,55 +1,58 @@
 # VERIFY X Humanizer
 
-An academic document workspace foundation with document extraction, transparent text analysis, reference metadata verification, selective revision, and a Windows desktop wrapper.
+A local-first academic document workspace for extracting documents, comparing text against sources you provide, checking DOI metadata through Crossref, and requesting careful writing revisions through an optional OpenAI-compatible API provider.
 
-## Features in this initial repository commit
+## Included
 
-- Upload TXT, DOCX, PDF, and PPTX files and extract selectable text.
-- Compare sentences against reference text explicitly supplied by the user.
-- AI-writing assessment endpoint returns an **unavailable / not validated** result, not a fabricated probability. This is an honest integration boundary, not a trained detector.
-- DOI/reference verification through Crossref's public works API.
-- Selective rewriting provider adapter interface; without a configured provider it returns HTTP 503 and never silently simulates an LLM response.
-- Windows desktop wrapper using pywebview (optional extra).
-- Pytest coverage and GitHub Actions CI.
+- Browser workspace for pasting text and uploading TXT, DOCX, PDF, and PPTX.
+- Text extraction with paragraph/table and slide content support where available.
+- Sentence-level matching against reference text supplied by the user.
+- Crossref DOI metadata lookup.
+- Optional selective writing revision through an OpenAI-compatible Chat Completions endpoint.
+- Windows desktop window using pywebview.
+- Pytest suite and GitHub Actions CI.
 
-## Important limitations
+## Honest capability boundaries
 
-Similarity matching in this build is a local comparison against user-provided references, not a search of Turnitin, iThenticate, or a global corpus. It is not a plagiarism verdict. AI-writing patterns cannot reliably establish authorship; the application does not claim that they can. The detector module is deliberately a transparent placeholder until a representative, licensed, independently evaluated classifier exists. No bypass or evasion features are provided.
+- The AI-writing detector is **not implemented**. The app returns an explicit unconfigured status rather than inventing an AI probability. Reliable authorship classification needs a representative licensed dataset, calibration, and independent false-positive evaluation.
+- Similarity is limited to text references the user supplies. It is not Turnitin, iThenticate, or a global web/database plagiarism scan.
+- Crossref confirms DOI metadata exists and returns indexed metadata; it does not prove that a paper supports a particular claim.
+- Rewriting improves clarity and academic style. It does not bypass AI detectors or conceal authorship.
+- Scanned PDF OCR, authentication, hosted multi-user storage, full-format-preserving document export, and a signed installer are not included in this development build.
 
-## Run (Windows PowerShell)
+## Fast start on Windows 10/11
 
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
+1. Install Python 3.11 or newer from https://www.python.org/downloads/ and enable **Add Python to PATH**.
+2. Download this repository and extract the ZIP, or clone it:
+   `git clone https://github.com/samrat-smju/VERIFY-X-Humanizer.git`
+3. Double-click `run_windows.bat`.
+4. The script creates a virtual environment, installs requirements, and starts the app. Open http://127.0.0.1:8000 if it does not open automatically. Keep the terminal window open while using the app.
 
-Open http://127.0.0.1:8000.
+## Windows desktop window
+
+Double-click `run_desktop_windows.bat`. It installs the optional desktop dependencies and opens the app in a native WebView window.
+
+## Build a Windows executable
+
+Run `build_windows.bat` on a Windows machine. The packaged application is written to `dist\VERIFYX\`. This is an unsigned development build; test it on a clean Windows machine before distributing it. SmartScreen warnings may appear until a legitimate code-signing certificate is used.
+
+## Configure writing revision (optional)
+
+Copy `.env.example` to `.env` and set:
+
+- `WRITING_API_BASE_URL`: OpenAI-compatible API base URL (default OpenAI endpoint).
+- `WRITING_API_KEY`: your provider API key.
+- `WRITING_MODEL`: model name supported by that endpoint.
+
+Keep `.env` private. Never commit API keys. The core document, similarity, and DOI features run without an AI provider key.
 
 ## Run tests
 
 ```powershell
-pytest
+py -m pip install -r requirements.txt
+py -m pytest -q
 ```
 
-## Desktop preview
+## Research and release checklist
 
-```powershell
-python -m pip install -r requirements-desktop.txt
-python desktop.py
-```
-
-The desktop shell starts the local FastAPI server and opens a native window. For release builds, package and sign the executable, test on clean Windows VMs, and review pywebview's deployment guidance.
-
-## Environment
-
-Copy `.env.example` to `.env`. No API keys are required for the core app. Configure a writing provider only through environment variables; never commit secrets.
-
-## Next steps
-
-1. Add authentication, private storage, retention/deletion workflows, malware scanning, and per-user quotas before public hosting.
-2. Add a validated AI-writing assessment model only after dataset licensing, English/Bangla coverage, calibration, and false-positive tests are ready.
-3. Add export preserving DOCX/PPTX formatting, OCR jobs, and a fuller rich-text editor.
-4. Add DOI reference parsing/import and citation-style formatting.
-5. Build, sign, and test Windows installers on actual Windows machines.
+Before public deployment, add authentication, private storage, retention/deletion controls, malware scanning, quotas, OCR, export fidelity tests, a validated AI-writing research model, and clean-machine Windows installer testing.
