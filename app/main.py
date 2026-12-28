@@ -34,7 +34,7 @@ async def extract(file: UploadFile = File(...)):
     except Exception as exc:
         raise HTTPException(422, f"Could not extract document: {exc}") from exc
     if not text.strip():
-        raise HTTPException(422, "No selectable text found. Scanned PDF OCR is not included.")
+        raise HTTPException(422, "No selectable text found. OCR is not included yet.")
     return {"filename": filename, "text": text}
 
 @app.post("/api/analyze")
